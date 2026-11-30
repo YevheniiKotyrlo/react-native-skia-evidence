@@ -24,10 +24,10 @@ import { Blur, Canvas, Circle, Image, Skia, useClock } from "react-native-skia";
 // meminfo is read. The canvas-webgpu arm draws a WebGPU triangle on Skia's own
 // device every frame, through the arm and its settle, as the example's
 // WebGPU screens do. On iOS, the arm BENCH_BACKGROUND_ARM names ends with the
-// app sent to the background while a release is owed (round-probe-ios.patch,
-// run-release-bench-wifi.zsh): one canvas keeps drawing until the app leaves,
-// so the release's rounds run under Dawn's background hold, and the rounds,
-// the hold's times and any device loss are posted once the app is back.
+// app sent to the background while a release is owed
+// (background-probe-ios.patch): one canvas keeps drawing until the app leaves,
+// and the passes, when the app left and came back, and any device loss are
+// logged once the app is back.
 
 type Arm = "none" | "canvas" | "canvas-blur" | "canvas-webgpu";
 

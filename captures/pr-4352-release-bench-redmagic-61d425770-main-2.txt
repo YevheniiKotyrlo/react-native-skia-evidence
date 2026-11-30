@@ -1,0 +1,76 @@
+# RedMagic NX809J · Android 16, main caa24586b, run 2
+
+## dumpsys meminfo, EGL mtrack at each marker, and when the reading began (seconds since boot)
+
+0-none-after: EGL mtrack 25704 kB, read from 189156.329 s
+0-none-before: EGL mtrack 25704 kB, read from 189087.259 s
+0-none-reduced: EGL mtrack 25704 kB, read from 189196.273 s
+1-canvas-after: EGL mtrack 79464 kB, read from 189287.559 s
+1-canvas-before: EGL mtrack 25704 kB, read from 189215.706 s
+1-canvas-reduced: EGL mtrack 25704 kB, read from 189325.456 s
+2-canvas-blur-after: EGL mtrack 79464 kB, read from 189417.970 s
+2-canvas-blur-before: EGL mtrack 25704 kB, read from 189346.227 s
+2-canvas-blur-reduced: EGL mtrack 25704 kB, read from 189457.438 s
+3-none-after: EGL mtrack 25704 kB, read from 189549.502 s
+3-none-before: EGL mtrack 25704 kB, read from 189478.695 s
+3-none-reduced: EGL mtrack 25704 kB, read from 189589.830 s
+
+## The bench's log lines and the release rounds (seconds since boot)
+
+189084.402 BENCH memory-unmounted arm=0-none-before pass=0 jsNow=189084402.6
+189097.166 BENCH frames window=0-none-cycles-0 frames=1400 periodMs=6.91 missedFrames=9 maxGapMs=20.7 durationMs=9737 jsNow=189097166.9
+189106.893 BENCH frames window=0-none-cycles-1 frames=1406 periodMs=6.91 missedFrames=2 maxGapMs=13.8 durationMs=9729 jsNow=189106893.1
+189116.623 BENCH frames window=0-none-cycles-2 frames=1407 periodMs=6.91 missedFrames=1 maxGapMs=13.8 durationMs=9730 jsNow=189116623.5
+189126.353 BENCH frames window=0-none-cycles-3 frames=1407 periodMs=6.91 missedFrames=1 maxGapMs=13.8 durationMs=9730 jsNow=189126353.6
+189136.085 BENCH frames window=0-none-cycles-4 frames=1407 periodMs=6.91 missedFrames=1 maxGapMs=13.8 durationMs=9730 jsNow=189136085.5
+189145.794 BENCH cycles arm=0-none cycles=96 durationMs=58386 jsNow=189145794.9
+189145.810 BENCH frames window=0-none-cycles-5 frames=1407 periodMs=6.91 missedFrames=1 maxGapMs=13.8 durationMs=9730 jsNow=189145810.1
+189153.901 BENCH memory-unmounted arm=0-none-after pass=0 jsNow=189153901.0
+189153.913 BENCH frames window=0-none-settle frames=1158 periodMs=6.91 missedFrames=0 maxGapMs=6.9 durationMs=8003 jsNow=189153913.8
+189156.907 BENCH dawn arm=0-none phase=held {"rounds":0,"total":72138,"textures":6,"buffers":72132,"allocatorUsed":80704,"allocatorAllocated":8454144,"contextBudgeted":72108,"contextPurgeable":0} jsNow=189156907.3
+189193.915 BENCH reduce arm=0-none jsNow=189193915.9
+189193.916 BENCH dawn arm=0-none phase=reduced {"rounds":0,"total":72138,"textures":6,"buffers":72132,"allocatorUsed":80704,"allocatorAllocated":8454144,"contextBudgeted":72108,"contextPurgeable":0} jsNow=189193916.4
+189193.916 BENCH memory-unmounted arm=0-none-reduced pass=0 jsNow=189193916.6
+189213.623 BENCH memory-unmounted arm=1-canvas-before pass=0 jsNow=189213623.3
+189226.480 BENCH frames window=1-canvas-cycles-0 frames=1128 periodMs=8.30 missedFrames=56 maxGapMs=33.2 durationMs=9830 jsNow=189226480.9
+189236.310 BENCH frames window=1-canvas-cycles-1 frames=1135 periodMs=8.30 missedFrames=49 maxGapMs=33.2 durationMs=9829 jsNow=189236310.0
+189246.138 BENCH frames window=1-canvas-cycles-2 frames=1130 periodMs=8.30 missedFrames=54 maxGapMs=41.5 durationMs=9830 jsNow=189246138.2
+189255.964 BENCH frames window=1-canvas-cycles-3 frames=1135 periodMs=8.30 missedFrames=49 maxGapMs=33.2 durationMs=9830 jsNow=189255964.6
+189265.799 BENCH frames window=1-canvas-cycles-4 frames=1136 periodMs=8.30 missedFrames=48 maxGapMs=33.2 durationMs=9830 jsNow=189265799.9
+189275.606 BENCH cycles arm=1-canvas cycles=96 durationMs=58978 jsNow=189275606.6
+189275.621 BENCH frames window=1-canvas-cycles-5 frames=1133 periodMs=8.30 missedFrames=51 maxGapMs=33.2 durationMs=9830 jsNow=189275621.8
+189283.718 BENCH memory-unmounted arm=1-canvas-after pass=0 jsNow=189283718.6
+189283.731 BENCH frames window=1-canvas-settle frames=964 periodMs=8.30 missedFrames=0 maxGapMs=8.3 durationMs=8004 jsNow=189283731.7
+189286.724 BENCH dawn arm=1-canvas phase=held {"rounds":0,"total":4334074,"textures":67622,"buffers":4266452,"allocatorUsed":8932736,"allocatorAllocated":25501952,"contextBudgeted":72108,"contextPurgeable":65536} jsNow=189286724.3
+189323.726 BENCH reduce arm=1-canvas jsNow=189323726.0
+189323.816 BENCH dawn arm=1-canvas phase=reduced {"rounds":1,"total":72170,"textures":22,"buffers":72148,"allocatorUsed":158848,"allocatorAllocated":16842752,"contextBudgeted":72108,"contextPurgeable":65536} jsNow=189323816.3
+189323.816 BENCH memory-unmounted arm=1-canvas-reduced pass=0 jsNow=189323816.4
+189343.536 BENCH memory-unmounted arm=2-canvas-blur-before pass=0 jsNow=189343536.2
+189356.393 BENCH frames window=2-canvas-blur-cycles-0 frames=1131 periodMs=8.30 missedFrames=53 maxGapMs=41.5 durationMs=9828 jsNow=189356393.9
+189366.220 BENCH frames window=2-canvas-blur-cycles-1 frames=1133 periodMs=8.30 missedFrames=51 maxGapMs=41.5 durationMs=9829 jsNow=189366220.6
+189376.050 BENCH frames window=2-canvas-blur-cycles-2 frames=1133 periodMs=8.30 missedFrames=51 maxGapMs=41.5 durationMs=9829 jsNow=189376050.4
+189385.874 BENCH frames window=2-canvas-blur-cycles-3 frames=1135 periodMs=8.30 missedFrames=49 maxGapMs=33.2 durationMs=9828 jsNow=189385874.9
+189395.705 BENCH frames window=2-canvas-blur-cycles-4 frames=1137 periodMs=8.30 missedFrames=47 maxGapMs=33.2 durationMs=9828 jsNow=189395705.8
+189405.514 BENCH cycles arm=2-canvas-blur cycles=96 durationMs=58973 jsNow=189405514.4
+189405.526 BENCH frames window=2-canvas-blur-cycles-5 frames=1130 periodMs=8.30 missedFrames=54 maxGapMs=41.5 durationMs=9829 jsNow=189405526.4
+189413.632 BENCH memory-unmounted arm=2-canvas-blur-after pass=0 jsNow=189413632.0
+189413.645 BENCH frames window=2-canvas-blur-settle frames=965 periodMs=8.30 missedFrames=0 maxGapMs=8.3 durationMs=8012 jsNow=189413645.4
+189416.637 BENCH dawn arm=2-canvas-blur phase=held {"rounds":0,"total":139770,"textures":67622,"buffers":72148,"allocatorUsed":6204800,"allocatorAllocated":22274304,"contextBudgeted":72108,"contextPurgeable":65536} jsNow=189416637.8
+189453.647 BENCH reduce arm=2-canvas-blur jsNow=189453647.5
+189453.746 BENCH dawn arm=2-canvas-blur phase=reduced {"rounds":1,"total":72170,"textures":22,"buffers":72148,"allocatorUsed":216192,"allocatorAllocated":16842752,"contextBudgeted":72108,"contextPurgeable":65536} jsNow=189453746.1
+189453.746 BENCH memory-unmounted arm=2-canvas-blur-reduced pass=0 jsNow=189453746.2
+189475.234 BENCH memory-unmounted arm=3-none-before pass=0 jsNow=189475234.2
+189488.088 BENCH frames window=3-none-cycles-0 frames=1182 periodMs=8.30 missedFrames=2 maxGapMs=16.6 durationMs=9829 jsNow=189488088.5
+189497.915 BENCH frames window=3-none-cycles-1 frames=1184 periodMs=8.30 missedFrames=0 maxGapMs=8.3 durationMs=9828 jsNow=189497915.7
+189507.739 BENCH frames window=3-none-cycles-2 frames=1184 periodMs=8.30 missedFrames=0 maxGapMs=8.3 durationMs=9828 jsNow=189507739.1
+189517.581 BENCH frames window=3-none-cycles-3 frames=1184 periodMs=8.30 missedFrames=0 maxGapMs=8.3 durationMs=9828 jsNow=189517581.1
+189527.399 BENCH frames window=3-none-cycles-4 frames=1184 periodMs=8.30 missedFrames=0 maxGapMs=8.3 durationMs=9828 jsNow=189527399.8
+189537.209 BENCH cycles arm=3-none cycles=96 durationMs=58971 jsNow=189537210.0
+189537.224 BENCH frames window=3-none-cycles-5 frames=1184 periodMs=8.30 missedFrames=0 maxGapMs=8.3 durationMs=9829 jsNow=189537224.1
+189545.321 BENCH memory-unmounted arm=3-none-after pass=0 jsNow=189545321.0
+189545.334 BENCH frames window=3-none-settle frames=964 periodMs=8.30 missedFrames=0 maxGapMs=8.3 durationMs=8003 jsNow=189545334.5
+189548.326 BENCH dawn arm=3-none phase=held {"rounds":0,"total":72170,"textures":22,"buffers":72148,"allocatorUsed":216192,"allocatorAllocated":16842752,"contextBudgeted":72108,"contextPurgeable":65536} jsNow=189548326.9
+189585.329 BENCH reduce arm=3-none jsNow=189585329.4
+189585.330 BENCH dawn arm=3-none phase=reduced {"rounds":0,"total":72170,"textures":22,"buffers":72148,"allocatorUsed":216192,"allocatorAllocated":16842752,"contextBudgeted":72108,"contextPurgeable":65536} jsNow=189585330.2
+189585.330 BENCH memory-unmounted arm=3-none-reduced pass=0 jsNow=189585330.3
+189607.732 BENCH done cycles=96 lost=false jsNow=189607732.5

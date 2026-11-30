@@ -1,0 +1,25 @@
+diff --git a/packages/skia/cpp/rnskia/RNSkGpuPurge.cpp b/packages/skia/cpp/rnskia/RNSkGpuPurge.cpp
+index b2040a4b7..cb3fb9c3d 100644
+--- a/packages/skia/cpp/rnskia/RNSkGpuPurge.cpp
++++ b/packages/skia/cpp/rnskia/RNSkGpuPurge.cpp
+@@ -86,7 +86,19 @@ void RNSkGpuPurge::runPasses(DawnContext *context, Request running) noexcept {
+     case Pass::kRun:
+       break;
+     }
+-    if (!context->reduceMemoryUsage()) {
++    // Evidence probe, not for merging: each pass, how long it took and
++    // which request ran it, as the bench's RELEASE_ROUND lines.
++    const auto passStart = std::chrono::steady_clock::now();
++    const bool more = context->reduceMemoryUsage();
++    RNSkLogger::logToConsole(
++        "RELEASE_ROUND outcome=%s lockedUs=%lld request=%d",
++        more ? "again" : "done",
++        static_cast<long long>(
++            std::chrono::duration_cast<std::chrono::microseconds>(
++                std::chrono::steady_clock::now() - passStart)
++                .count()),
++        running == Request::kNow ? 1 : 0);
++    if (!more) {
+       return;
+     }
+     pass++;

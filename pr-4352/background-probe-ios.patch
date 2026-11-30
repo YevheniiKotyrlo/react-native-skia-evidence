@@ -1,0 +1,254 @@
+diff --git a/packages/skia/apple/RNSkApplePlatformContext.mm b/packages/skia/apple/RNSkApplePlatformContext.mm
+index ddd68de..9b61496 100644
+--- a/packages/skia/apple/RNSkApplePlatformContext.mm
++++ b/packages/skia/apple/RNSkApplePlatformContext.mm
+@@ -184,6 +184,35 @@ void RNSkApplePlatformContext::observeApplicationState() {
+                     usingBlock:^(NSNotification *) {
+                       DawnContext::setForeground(true);
+                     }];
++    // Evidence probe, not for merging: the process keeps running for 15 s
++    // in the background, so that a release owed meets the background rather
++    // than the return.
++    [center
++        addObserverForName:UIApplicationDidEnterBackgroundNotification
++                    object:nil
++                     queue:nil
++                usingBlock:^(NSNotification *) {
++                  RNSkGpuPurge::probeNoteBackground(true);
++                  __block UIBackgroundTaskIdentifier task =
++                      UIBackgroundTaskInvalid;
++                  void (^end)(void) = ^{
++                    if (task != UIBackgroundTaskInvalid) {
++                      [UIApplication.sharedApplication endBackgroundTask:task];
++                      task = UIBackgroundTaskInvalid;
++                    }
++                  };
++                  task = [UIApplication.sharedApplication
++                      beginBackgroundTaskWithExpirationHandler:end];
++                  dispatch_after(
++                      dispatch_time(DISPATCH_TIME_NOW, 15 * NSEC_PER_SEC),
++                      dispatch_get_main_queue(), end);
++                }];
++    [center addObserverForName:UIApplicationWillEnterForegroundNotification
++                        object:nil
++                         queue:nil
++                    usingBlock:^(NSNotification *) {
++                      RNSkGpuPurge::probeNoteBackground(false);
++                    }];
+     [center addObserverForName:UIApplicationDidReceiveMemoryWarningNotification
+                         object:nil
+                          queue:nil
+diff --git a/packages/skia/cpp/api/JsiSkApi.h b/packages/skia/cpp/api/JsiSkApi.h
+index b44bf57..f5e442c 100644
+--- a/packages/skia/cpp/api/JsiSkApi.h
++++ b/packages/skia/cpp/api/JsiSkApi.h
+@@ -16,6 +16,11 @@
+ #include "rnskia/RNDawnContext.h"
+ #include "rnskia/RNSkGpuPurge.h"
+ 
++#include <chrono>
++#include <thread>
++
++#include "dawn/native/DawnNative.h"
++
+ #include "JsiSkAnimatedImage.h"
+ #include "JsiSkAnimatedImageFactory.h"
+ #include "JsiSkColor.h"
+@@ -213,6 +218,87 @@ public:
+     result.setProperty(runtime, "lost",
+                        getLostPromise(runtime, gpu.generation));
+     result.setProperty(runtime, "foreground", DawnContext::isForeground());
++    // Evidence probe, not for merging: Dawn's account of the device's
++    // memory and what the Graphite context caches, after Dawn gives back what
++    // it keeps for reuse when `reduce` is true.
++    result.setProperty(
++        runtime, "__memory",
++        jsi::Function::createFromHostFunction(
++            runtime, jsi::PropNameID::forAscii(runtime, "__memory"), 1,
++            [](jsi::Runtime &runtime, const jsi::Value &,
++               const jsi::Value *arguments, size_t count) -> jsi::Value {
++              auto *context = DawnContext::tryGetInstance();
++              if (context == nullptr) {
++                return jsi::Value::null();
++              }
++              auto device = context->getWGPUDevice();
++              int rounds = 0;
++              if (count > 0 && arguments[0].isBool() &&
++                  arguments[0].getBool()) {
++                while (rounds < 40 &&
++                       dawn::native::ReduceMemoryUsage(device.Get())) {
++                  rounds++;
++                  std::this_thread::sleep_for(std::chrono::milliseconds(25));
++                  dawn::native::DeviceTick(device.Get());
++                }
++              }
++              const auto usage =
++                  dawn::native::ComputeEstimatedMemoryUsageInfo(device.Get());
++              const auto allocator =
++                  dawn::native::GetAllocatorMemoryInfo(device.Get());
++              const auto cache = context->probeContextCache();
++              jsi::Object info(runtime);
++              info.setProperty(runtime, "rounds", rounds);
++              info.setProperty(runtime, "total",
++                               static_cast<double>(usage.totalUsage));
++              info.setProperty(runtime, "textures",
++                               static_cast<double>(usage.texturesUsage));
++              info.setProperty(runtime, "buffers",
++                               static_cast<double>(usage.buffersUsage));
++              info.setProperty(
++                  runtime, "allocatorUsed",
++                  static_cast<double>(allocator.totalUsedMemory));
++              info.setProperty(
++                  runtime, "allocatorAllocated",
++                  static_cast<double>(allocator.totalAllocatedMemory));
++              info.setProperty(runtime, "contextBudgeted",
++                               static_cast<double>(cache.first));
++              info.setProperty(runtime, "contextPurgeable",
++                               static_cast<double>(cache.second));
++              return info;
++            }));
++    // Evidence probe, not for merging: RNSkGpuPurge's passes since the last
++    // call, and the clock they are on.
++    result.setProperty(
++        runtime, "__rounds",
++        jsi::Function::createFromHostFunction(
++            runtime, jsi::PropNameID::forAscii(runtime, "__rounds"), 0,
++            [](jsi::Runtime &runtime, const jsi::Value &, const jsi::Value *,
++               size_t) -> jsi::Value {
++              const auto taken = RNSkGpuPurge::takeProbePasses();
++              jsi::Array passes(runtime, taken.passes.size());
++              for (size_t index = 0; index < taken.passes.size(); index++) {
++                const auto &pass = taken.passes[index];
++                jsi::Object entry(runtime);
++                entry.setProperty(runtime, "outcome",
++                                  jsi::String::createFromAscii(
++                                      runtime, pass.more ? "again" : "done"));
++                entry.setProperty(runtime, "lockedUs",
++                                  static_cast<double>(pass.lockedUs));
++                entry.setProperty(runtime, "request", pass.request);
++                entry.setProperty(runtime, "foreground", pass.foreground);
++                entry.setProperty(runtime, "atMs", pass.atMs);
++                passes.setValueAtIndex(runtime, index, entry);
++              }
++              jsi::Object info(runtime);
++              info.setProperty(runtime, "nowMs", RNSkGpuPurge::probeNowMs());
++              info.setProperty(runtime, "backgroundAtMs",
++                               taken.backgroundAtMs);
++              info.setProperty(runtime, "foregroundAtMs",
++                               taken.foregroundAtMs);
++              info.setProperty(runtime, "rounds", passes);
++              return info;
++            }));
+     return result;
+   }
+ 
+diff --git a/packages/skia/cpp/rnskia/RNDawnContext.h b/packages/skia/cpp/rnskia/RNDawnContext.h
+index c9b893e..65e6609 100644
+--- a/packages/skia/cpp/rnskia/RNDawnContext.h
++++ b/packages/skia/cpp/rnskia/RNDawnContext.h
+@@ -805,6 +805,15 @@ public:
+     return _current.load(std::memory_order_acquire)->backendContext.fDevice;
+   }
+ 
++  // Evidence probe, not for merging: the bytes the Graphite context
++  // caches, budgeted and purgeable.
++  std::pair<size_t, size_t> probeContextCache() {
++    std::lock_guard<std::mutex> lock(_mutex);
++    auto *current = _current.load(std::memory_order_acquire);
++    return {current->context->currentBudgetedBytes(),
++            current->context->currentPurgeableBytes()};
++  }
++
+   // Create a secondary Dawn device from the same adapter, with its own command
+   // queue: GPU work of the app's own (ML inference, the camera) runs alongside
+   // Skia rendering without waiting for it. It has a device lock of its own
+diff --git a/packages/skia/cpp/rnskia/RNSkGpuPurge.cpp b/packages/skia/cpp/rnskia/RNSkGpuPurge.cpp
+index b2040a4..ac4e410 100644
+--- a/packages/skia/cpp/rnskia/RNSkGpuPurge.cpp
++++ b/packages/skia/cpp/rnskia/RNSkGpuPurge.cpp
+@@ -86,7 +86,26 @@ void RNSkGpuPurge::runPasses(DawnContext *context, Request running) noexcept {
+     case Pass::kRun:
+       break;
+     }
+-    if (!context->reduceMemoryUsage()) {
++    // Evidence probe, not for merging: each pass, how long it took, which
++    // request ran it and whether the app was in the foreground.
++    const auto passStart = std::chrono::steady_clock::now();
++    const bool more = context->reduceMemoryUsage();
++    const auto lockedUs = static_cast<long long>(
++        std::chrono::duration_cast<std::chrono::microseconds>(
++            std::chrono::steady_clock::now() - passStart)
++            .count());
++    const bool foreground = DawnContext::isForeground();
++    RNSkLogger::logToConsole(
++        "RELEASE_ROUND outcome=%s lockedUs=%lld request=%d foreground=%d",
++        more ? "again" : "done", lockedUs, running == Request::kNow ? 1 : 0,
++        foreground ? 1 : 0);
++    {
++      std::lock_guard<std::mutex> probeLock(probeMutex());
++      probePasses().passes.push_back({more, lockedUs,
++                                      running == Request::kNow ? 1 : 0,
++                                      foreground, probeNowMs()});
++    }
++    if (!more) {
+       return;
+     }
+     pass++;
+diff --git a/packages/skia/cpp/rnskia/RNSkGpuPurge.h b/packages/skia/cpp/rnskia/RNSkGpuPurge.h
+index ff90e7e..185cb58 100644
+--- a/packages/skia/cpp/rnskia/RNSkGpuPurge.h
++++ b/packages/skia/cpp/rnskia/RNSkGpuPurge.h
+@@ -3,6 +3,8 @@
+ #include <chrono>
+ #include <mutex>
+ #include <optional>
++#include <utility>
++#include <vector>
+ 
+ #include "RNSkThreadPool.h"
+ 
+@@ -60,6 +62,44 @@ public:
+    */
+   static void requestWhenIdle() noexcept { post(Request::kWhenIdle); }
+ 
++  // Evidence probe, not for merging: each pass, and when the app left for
++  // the background and came back, on the steady clock in milliseconds, for a
++  // bench whose device log the host cannot read.
++  struct ProbePass {
++    bool more;
++    long long lockedUs;
++    int request;
++    bool foreground;
++    double atMs;
++  };
++  struct ProbePasses {
++    std::vector<ProbePass> passes;
++    double backgroundAtMs = -1;
++    double foregroundAtMs = -1;
++  };
++  static double probeNowMs() {
++    return std::chrono::duration<double, std::milli>(
++               std::chrono::steady_clock::now().time_since_epoch())
++        .count();
++  }
++  static std::mutex &probeMutex() {
++    static std::mutex mutex;
++    return mutex;
++  }
++  static ProbePasses &probePasses() {
++    static ProbePasses passes;
++    return passes;
++  }
++  static ProbePasses takeProbePasses() {
++    std::lock_guard<std::mutex> lock(probeMutex());
++    return std::exchange(probePasses(), ProbePasses{});
++  }
++  static void probeNoteBackground(bool background) {
++    std::lock_guard<std::mutex> lock(probeMutex());
++    (background ? probePasses().backgroundAtMs
++                : probePasses().foregroundAtMs) = probeNowMs();
++  }
++
+   /**
+    iOS, UIApplicationDidReceiveMemoryWarningNotification: the system is short
+    of memory, and ends the apps that hold the most of it first. Any thread.

@@ -1,10 +1,10 @@
 diff --git a/packages/skia/cpp/api/JsiSkApi.h b/packages/skia/cpp/api/JsiSkApi.h
-index 15e889235..8c7f6d8d0 100644
+index b44bf5739..4447f1204 100644
 --- a/packages/skia/cpp/api/JsiSkApi.h
 +++ b/packages/skia/cpp/api/JsiSkApi.h
-@@ -15,6 +15,11 @@
- 
+@@ -16,6 +16,11 @@
  #include "rnskia/RNDawnContext.h"
+ #include "rnskia/RNSkGpuPurge.h"
  
 +#include <chrono>
 +#include <thread>
@@ -14,7 +14,7 @@ index 15e889235..8c7f6d8d0 100644
  #include "JsiSkAnimatedImage.h"
  #include "JsiSkAnimatedImageFactory.h"
  #include "JsiSkColor.h"
-@@ -206,6 +211,55 @@ public:
+@@ -213,6 +218,55 @@ public:
      result.setProperty(runtime, "lost",
                         getLostPromise(runtime, gpu.generation));
      result.setProperty(runtime, "foreground", DawnContext::isForeground());
@@ -71,10 +71,10 @@ index 15e889235..8c7f6d8d0 100644
    }
  
 diff --git a/packages/skia/cpp/rnskia/RNDawnContext.h b/packages/skia/cpp/rnskia/RNDawnContext.h
-index 5b9d8a2a8..3e77489f3 100644
+index c9b893e07..65e6609a7 100644
 --- a/packages/skia/cpp/rnskia/RNDawnContext.h
 +++ b/packages/skia/cpp/rnskia/RNDawnContext.h
-@@ -574,6 +574,15 @@ public:
+@@ -805,6 +805,15 @@ public:
      return _current.load(std::memory_order_acquire)->backendContext.fDevice;
    }
  
