@@ -17,4 +17,8 @@ Builds, steps and device readings behind my pull requests to [wcandillon/react-n
 | [#4362](https://github.com/wcandillon/react-native-skia/pull/4362): the recorders of the threads outside the render pool, trimmed | [pr-4362](pr-4362/README.md) |
 | [#4363](https://github.com/wcandillon/react-native-skia/pull/4363): the GPU device made on a thread that never exits | [pr-4363](pr-4363/README.md) |
 
+| Issue | Screen |
+| --- | --- |
+| [#4345](https://github.com/wcandillon/react-native-skia/issues/4345): the accessibility tree's nodes over three buttons drawn in a Canvas and the same three as views — React Native Skia 3.15.0, release build, Mi MIX 3 (Android 10) and iPhone 12 Pro Max (iOS 27.2.1) | [Android](images/issue-4345-drawn-buttons-tree.png) · [iOS](images/issue-4345-drawn-buttons-tree-ios.png) |
+
 [`tools/measure-surfaceflinger.sh`](tools/measure-surfaceflinger.sh) records 10 s of SurfaceFlinger's per-layer stats for an app's `SurfaceView` and reads its frame-rate vote. [`images/`](images) holds the screenshots the PR comments show, named after the pull request, or after the branch of a change I have not opened yet.
